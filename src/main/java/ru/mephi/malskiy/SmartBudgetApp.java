@@ -16,7 +16,9 @@ public class SmartBudgetApp {
         financeBudget.addBudget("Аренда", new BigDecimal("45000"));
 
         financeBudget.addTransactionalIncome("Зарплата", new BigDecimal("150000"));
-
+        financeBudget.addTransactionalExpense("Еда", new BigDecimal("10000"));
+        financeBudget.addTransactionalExpense("Еда", new BigDecimal("9000"));
+        financeBudget.addTransactionalExpense("Еда", new BigDecimal("2000"));
         System.out.println(financeBudget.getBudget("Еда"));
         System.out.println(financeBudget.getBalance());
     }

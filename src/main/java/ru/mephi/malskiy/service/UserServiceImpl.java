@@ -1,7 +1,5 @@
 package ru.mephi.malskiy.service;
 
-import ru.mephi.malskiy.exeption.IllegalArgumentException;
-import ru.mephi.malskiy.exeption.IllegalStateException;
 import ru.mephi.malskiy.model.User;
 import ru.mephi.malskiy.storage.UserStorage;
 

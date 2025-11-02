@@ -1,0 +1,24 @@
+package ru.mephi.malskiy.service;
+
+import ru.mephi.malskiy.model.Transaction;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
+
+public interface FinanceBudget {
+    void addTransactionalIncome(String category, BigDecimal amount);
+
+    void addTransactionalExpense(String category, BigDecimal amount);
+
+    List<Transaction> getTransactions();
+
+    void addBudget(String category, BigDecimal limit);
+
+    BigDecimal getBudget(String category);
+
+    Set<String> budgetCategories();
+
+    BigDecimal getBalance();
+
+}

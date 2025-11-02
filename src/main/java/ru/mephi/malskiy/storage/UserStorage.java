@@ -7,5 +7,4 @@ import java.util.Map;
 
 public class UserStorage {
     public Map<String, User> userStorage = new HashMap<>();
-
 }

@@ -26,7 +26,6 @@ public class FinanceBudgetImpl implements FinanceBudget{
         UtilFinance.checkAmount(amount);
 
         BigDecimal budget = wallet.getBudget(category);
-
         if (budget != null) {
             BigDecimal spent = spellForCategory(category);
             BigDecimal afterTransactional = spent.add(amount);
@@ -35,6 +34,12 @@ public class FinanceBudgetImpl implements FinanceBudget{
                 throw new IllegalStateException("Превышен бюджет по категории '%s', лимит '%s', осталось '%s', хотите потратить '%s'"
                     .formatted(category, budget, spent, amount));
             }
+        }
+
+        BigDecimal balance = getBalance();
+        if(amount.compareTo(balance) > 0) {
+            throw new IllegalStateException("У вас недостаточно денег, доступно '%s', хотите потратить '%s'"
+                .formatted(balance, amount));
         }
 
         wallet.addTransactional((new Transaction(category, UtilFinance.normalizeAmount(amount), CategoryType.EXPENSE)));

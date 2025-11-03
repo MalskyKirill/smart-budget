@@ -1,5 +1,9 @@
 package ru.mephi.malskiy.service;
 
+
+import ru.mephi.malskiy.dto.BalanceDto;
+import ru.mephi.malskiy.dto.BudgetStatDto;
+import ru.mephi.malskiy.dto.CategoryStatDto;
 import ru.mephi.malskiy.model.CategoryType;
 import ru.mephi.malskiy.model.Transaction;
 import ru.mephi.malskiy.model.Wallet;
@@ -9,6 +13,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class FinanceBudgetImpl implements FinanceBudget{
     private Supplier<Wallet> walletSupplier;
@@ -34,7 +39,7 @@ public class FinanceBudgetImpl implements FinanceBudget{
 
         BigDecimal budget = wallet().getBudget(category);
         if (budget != null) {
-            BigDecimal spent = spellForCategory(category);
+            BigDecimal spent = sumForCategory(category, CategoryType.EXPENSE);
             BigDecimal afterTransactional = spent.add(amt);
 
             if (afterTransactional.compareTo(budget) > 0) {
@@ -42,7 +47,7 @@ public class FinanceBudgetImpl implements FinanceBudget{
                     .formatted(category, budget, spent, amt));
             }
         } else {
-            BigDecimal balance = getBalance();
+            BigDecimal balance = balance().getBalance();
             if(amt.compareTo(balance) > 0) {
                 throw new IllegalStateException("У вас недостаточно денег, доступно '%s', хотите потратить '%s'"
                     .formatted(balance, amt));
@@ -77,10 +82,43 @@ public class FinanceBudgetImpl implements FinanceBudget{
     }
 
     @Override
-    public BigDecimal getBalance() {
+    public BalanceDto balance() {
         BigDecimal income = total(CategoryType.INCOME);
         BigDecimal expense = total(CategoryType.EXPENSE);
-        return income.subtract(expense);
+        BigDecimal balance = income.subtract(expense);
+
+        return new BalanceDto(income, expense, balance);
+    }
+
+    @Override
+    public CategoryStatDto getCategoryStat(String category) {
+        UtilFinance.checkCategory(category);
+
+        BigDecimal income = sumForCategory(category, CategoryType.INCOME);
+        BigDecimal expense = sumForCategory(category, CategoryType.EXPENSE);
+
+        return new CategoryStatDto(category, income, expense);
+    }
+
+    public BudgetStatDto getBudgetStatByCategory(String category) {
+        UtilFinance.checkCategory(category);
+
+        BigDecimal budget = getBudget(category);
+        if (budget == null) {
+            throw new IllegalArgumentException("Для категории '" + category + "' бюджет не задан");
+        }
+
+        BigDecimal spent = sumForCategory(category, CategoryType.EXPENSE);
+        BigDecimal remain = budget.subtract(spent);
+
+        return new BudgetStatDto(category, budget, spent, remain);
+    }
+
+    public List<BudgetStatDto> getAllBudgetStats() {
+        return budgetCategories().stream()
+            .sorted()
+            .map(this::getBudgetStatByCategory)
+            .collect(Collectors.toList());
     }
 
     private BigDecimal total(CategoryType categoryType) {
@@ -91,9 +129,9 @@ public class FinanceBudgetImpl implements FinanceBudget{
 
     }
 
-    private BigDecimal spellForCategory(String category) {
+    private BigDecimal sumForCategory(String category, CategoryType type) {
         return getTransactions().stream()
-            .filter(t -> t.getCategoryType() == CategoryType.EXPENSE)
+            .filter(t -> t.getCategoryType() == type)
             .filter(t -> t.getCategory().equals(category))
             .map(Transaction::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);

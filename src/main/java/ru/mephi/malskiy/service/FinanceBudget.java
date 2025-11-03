@@ -1,5 +1,7 @@
 package ru.mephi.malskiy.service;
 
+import ru.mephi.malskiy.dto.BalanceDto;
+import ru.mephi.malskiy.dto.CategoryStatDto;
 import ru.mephi.malskiy.model.Transaction;
 
 import java.math.BigDecimal;
@@ -19,6 +21,7 @@ public interface FinanceBudget {
 
     Set<String> budgetCategories();
 
-    BigDecimal getBalance();
+    BalanceDto balance();
 
+    CategoryStatDto getCategoryStat(String category);
 }

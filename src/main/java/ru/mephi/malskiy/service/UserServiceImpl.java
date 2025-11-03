@@ -1,8 +1,10 @@
 package ru.mephi.malskiy.service;
 
 import ru.mephi.malskiy.model.User;
+import ru.mephi.malskiy.model.Wallet;
 import ru.mephi.malskiy.storage.UserStorage;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 public class UserServiceImpl implements UserService{
@@ -50,4 +52,8 @@ public class UserServiceImpl implements UserService{
         currentUser = null;
     }
 
+    @Override
+    public Wallet getWallet() {
+        return getUser().getWallet();
+    }
 }

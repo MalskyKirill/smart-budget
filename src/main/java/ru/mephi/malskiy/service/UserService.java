@@ -1,6 +1,7 @@
 package ru.mephi.malskiy.service;
 
 import ru.mephi.malskiy.model.User;
+import ru.mephi.malskiy.model.Wallet;
 
 public interface UserService {
 
@@ -11,4 +12,5 @@ public interface UserService {
     User getUser();
     void logout();
 
+    Wallet getWallet();
 }

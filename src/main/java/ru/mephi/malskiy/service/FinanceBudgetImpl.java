@@ -10,13 +10,14 @@ import ru.mephi.malskiy.model.Wallet;
 import ru.mephi.malskiy.util.UtilFinance;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Set;
+import java.text.DecimalFormat;
+import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class FinanceBudgetImpl implements FinanceBudget{
+public class FinanceBudgetImpl implements FinanceBudget {
     private Supplier<Wallet> walletSupplier;
+
     public FinanceBudgetImpl(Supplier<Wallet> walletSupplier) {
         this.walletSupplier = walletSupplier;
     }
@@ -48,7 +49,7 @@ public class FinanceBudgetImpl implements FinanceBudget{
             }
         } else {
             BigDecimal balance = balance().getBalance();
-            if(amt.compareTo(balance) > 0) {
+            if (amt.compareTo(balance) > 0) {
                 throw new IllegalStateException("У вас недостаточно денег, доступно '%s', хотите потратить '%s'"
                     .formatted(balance, amt));
             }
@@ -100,6 +101,7 @@ public class FinanceBudgetImpl implements FinanceBudget{
         return new CategoryStatDto(category, income, expense);
     }
 
+    @Override
     public BudgetStatDto getBudgetStatByCategory(String category) {
         UtilFinance.checkCategory(category);
 
@@ -114,6 +116,7 @@ public class FinanceBudgetImpl implements FinanceBudget{
         return new BudgetStatDto(category, budget, spent, remain);
     }
 
+    @Override
     public List<BudgetStatDto> getAllBudgetStats() {
         return budgetCategories().stream()
             .sorted()
@@ -121,12 +124,46 @@ public class FinanceBudgetImpl implements FinanceBudget{
             .collect(Collectors.toList());
     }
 
+    public String reportBudget() {
+        StringBuilder stringBuilder = new StringBuilder();
+        BigDecimal totalIncome = total(CategoryType.INCOME);
+        stringBuilder.append("Общий доход: ").append(fmt(totalIncome)).append("\n");
+
+        Map<String, BigDecimal> incomeByCategory = mapIncomeByCategory();
+
+        if (!incomeByCategory.isEmpty()) {
+            stringBuilder.append("Доходы по категориям: \n");
+            incomeByCategory.forEach((cat, sum) -> stringBuilder.append(" - ").append(cat).append(": ").append(fmt(sum)).append("\n"));
+        }
+
+        BigDecimal totalExpense = total(CategoryType.EXPENSE);
+        stringBuilder.append("Общие расходы: ").append(fmt(totalExpense)).append("\n");
+
+        List<BudgetStatDto> expenseBudgetsByCategory = getAllBudgetStats();
+        if (!expenseBudgetsByCategory.isEmpty()) {
+            stringBuilder.append("Бюджет по категориям:\n");
+            expenseBudgetsByCategory.stream().forEach(cat -> {
+                BigDecimal budget = cat.getBudget();
+                BigDecimal spent = cat.getSpent();
+                BigDecimal remain = cat.getRemain();
+                stringBuilder
+                    .append(" - ")
+                    .append(cat.getCategory()).append(": ")
+                    .append(fmt(budget)).append(", ")
+                    .append("Потрачено: ").append(fmt(spent)).append(", ")
+                    .append("Оставшийся бюджет: ").append(fmt(remain))
+                    .append("\n");
+            });
+        }
+
+        return stringBuilder.toString();
+    }
+
     private BigDecimal total(CategoryType categoryType) {
         return wallet().getTransactionList().stream()
             .filter(t -> t.getCategoryType() == categoryType)
             .map(Transaction::getAmount)
             .reduce(UtilFinance.normalizeAmount(BigDecimal.ZERO), BigDecimal::add);
-
     }
 
     private BigDecimal sumForCategory(String category, CategoryType type) {
@@ -137,7 +174,21 @@ public class FinanceBudgetImpl implements FinanceBudget{
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    private Map<String, BigDecimal> mapIncomeByCategory() {
+        return getTransactions().stream()
+            .filter(t -> t.getCategoryType() == CategoryType.INCOME)
+            .collect(Collectors.groupingBy(
+                Transaction::getCategory,
+                Collectors.reducing(BigDecimal.ZERO, Transaction::getAmount, BigDecimal::add)));
+    }
+
     private Wallet wallet() {
         return walletSupplier.get();
+    }
+
+    private String fmt(BigDecimal amount) {
+        DecimalFormat df = (DecimalFormat) DecimalFormat.getInstance(Locale.UK);
+        df.applyPattern("#,###.##");
+        return df.format(amount);
     }
 }

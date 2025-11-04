@@ -1,6 +1,7 @@
 package ru.mephi.malskiy.service;
 
 import ru.mephi.malskiy.dto.BalanceDto;
+import ru.mephi.malskiy.dto.BudgetStatDto;
 import ru.mephi.malskiy.dto.CategoryStatDto;
 import ru.mephi.malskiy.model.Transaction;
 
@@ -24,4 +25,8 @@ public interface FinanceBudget {
     BalanceDto balance();
 
     CategoryStatDto getCategoryStat(String category);
+
+    BudgetStatDto getBudgetStatByCategory(String category);
+
+    List<BudgetStatDto> getAllBudgetStats();
 }

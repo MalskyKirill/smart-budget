@@ -9,7 +9,10 @@ import ru.mephi.malskiy.model.Transaction;
 import ru.mephi.malskiy.model.Wallet;
 import ru.mephi.malskiy.util.UtilFinance;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.util.*;
 import java.util.function.Supplier;
@@ -47,13 +50,14 @@ public class FinanceBudgetImpl implements FinanceBudget {
                 throw new IllegalStateException("Превышен бюджет по категории '%s', лимит '%s', осталось '%s', хотите потратить '%s'"
                     .formatted(category, budget, spent, amt));
             }
-        } else {
-            BigDecimal balance = balance().getBalance();
-            if (amt.compareTo(balance) > 0) {
-                throw new IllegalStateException("У вас недостаточно денег, доступно '%s', хотите потратить '%s'"
-                    .formatted(balance, amt));
-            }
         }
+
+        BigDecimal balance = balance().getBalance();
+        if (amt.compareTo(balance) > 0) {
+            throw new IllegalStateException("У вас недостаточно денег, доступно '%s', хотите потратить '%s'"
+                .formatted(balance, amt));
+        }
+
 
         wallet().addTransactional((new Transaction(category, amt, CategoryType.EXPENSE)));
     }
@@ -124,6 +128,7 @@ public class FinanceBudgetImpl implements FinanceBudget {
             .collect(Collectors.toList());
     }
 
+    @Override
     public String reportBudget() {
         StringBuilder stringBuilder = new StringBuilder();
         BigDecimal totalIncome = total(CategoryType.INCOME);
@@ -157,6 +162,11 @@ public class FinanceBudgetImpl implements FinanceBudget {
         }
 
         return stringBuilder.toString();
+    }
+
+    @Override
+    public void writeReportBudgetToTxt(Path path) throws IOException {
+        Files.writeString(path, reportBudget());
     }
 
     private BigDecimal total(CategoryType categoryType) {

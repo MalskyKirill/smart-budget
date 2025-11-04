@@ -5,7 +5,9 @@ import ru.mephi.malskiy.dto.BudgetStatDto;
 import ru.mephi.malskiy.dto.CategoryStatDto;
 import ru.mephi.malskiy.model.Transaction;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
@@ -29,4 +31,8 @@ public interface FinanceBudget {
     BudgetStatDto getBudgetStatByCategory(String category);
 
     List<BudgetStatDto> getAllBudgetStats();
+
+    String reportBudget();
+
+    void writeReportBudgetToTxt(Path path) throws IOException;
 }

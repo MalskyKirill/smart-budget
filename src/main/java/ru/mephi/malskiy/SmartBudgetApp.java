@@ -16,17 +16,19 @@ public class SmartBudgetApp {
         userService.registerUser(new User("kirill", "secret"));
         userService.authUser("kirill", "secret");
 
-        financeService.addTransactionalIncome("Зарплата", new BigDecimal("150000.555"));
-        financeService.addTransactionalIncome("Вклад", new BigDecimal("10000"));
-        financeService.addBudget("Еда", new BigDecimal("200000"));
-        financeService.addBudget("Аренда", new BigDecimal("40000"));
-
-        financeService.addTransactionalExpense("Еда", new BigDecimal("1500"));
-        financeService.addTransactionalExpense("Еда", new BigDecimal("1000"));
-        financeService.addTransactionalExpense("Аренда", new BigDecimal("10000"));
+//        financeService.addTransactionalIncome("Зарплата", new BigDecimal("150000.555"));
+//        financeService.addTransactionalIncome("Вклад", new BigDecimal("10000"));
+//        financeService.addBudget("Еда", new BigDecimal("200000"));
+//        financeService.addBudget("Аренда", new BigDecimal("40000"));
+//
+//        financeService.addTransactionalExpense("Еда", new BigDecimal("1500"));
+//        financeService.addTransactionalExpense("Еда", new BigDecimal("1000"));
+//        financeService.addTransactionalExpense("Аренда", new BigDecimal("10000"));
+//
+//        System.out.println(financeService.reportBudget());
+        //financeService.writeReportBudgetToTxt(Path.of("summary.txt"));
+//        userService.saveCurrentUserWallet();
 
         System.out.println(financeService.reportBudget());
-        //financeService.writeReportBudgetToTxt(Path.of("summary.txt"));
-        userService.saveCurrentUserWallet();
     }
 }

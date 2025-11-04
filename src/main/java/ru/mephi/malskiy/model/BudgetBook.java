@@ -24,4 +24,11 @@ public class BudgetBook {
     public Map<String, BigDecimal> asMap() {
         return Collections.unmodifiableMap(budgetBook);
     }
+
+    @Override
+    public String toString() {
+        return "BudgetBook{" +
+            "budgetBook=" + budgetBook +
+            '}';
+    }
 }

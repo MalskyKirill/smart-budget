@@ -13,6 +13,14 @@ public class Wallet {
         this.budgetBook = new BudgetBook();
     }
 
+    public void setTransactionList(List<Transaction> transactionList) {
+        this.transactionList = transactionList;
+    }
+
+    public void setBudgetBook(BudgetBook budgetBook) {
+        this.budgetBook = budgetBook;
+    }
+
     public List<Transaction> getTransactionList() {
         return transactionList;
     }

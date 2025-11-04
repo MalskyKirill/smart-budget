@@ -29,6 +29,14 @@ public class UserServiceImpl implements UserService{
             throw new IllegalArgumentException("Пароль не верен");
         }
 
+        try {
+            Wallet loadWallet = WalletPersistenceGson.load(walletFile(user.getLogin()));
+            user.getWallet().setBudgetBook(loadWallet.getBudgetBook());
+            user.getWallet().setTransactionList(loadWallet.getTransactionList());
+        } catch (IOException e) {
+            throw new RuntimeException("Не удалось загрузить кошелек пользователя" + e);
+        }
+
         currentUser = user;
         return user;
     }

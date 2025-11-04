@@ -2,11 +2,11 @@ package ru.mephi.malskiy.util;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import ru.mephi.malskiy.model.BudgetBook;
 import ru.mephi.malskiy.model.Wallet;
 import ru.mephi.malskiy.model.WalletSnapshot;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -29,6 +29,31 @@ public final class WalletPersistenceGson {
         WalletSnapshot walletSnapshot = new WalletSnapshot(new LinkedHashMap<>(wallet.getBudgetBook().asMap()),
             new ArrayList<>(wallet.getTransactionList()));
         Files.writeString(path, GSON.toJson(walletSnapshot));
+    }
+
+    public static Wallet load(Path path) throws IOException {
+        Wallet wallet = new Wallet();
+        if (path == null || !Files.exists(path)) {
+            System.out.println("Файл с данными о кашельке пользователя не найден");
+            return wallet;
+        }
+
+        String json = Files.readString(path);
+        WalletSnapshot walletSnapshot = GSON.fromJson(json, WalletSnapshot.class);
+
+        BudgetBook budgetBook = new BudgetBook();
+        if (walletSnapshot.budgets() != null) {
+            for (var e : walletSnapshot.budgets().entrySet()) {
+                budgetBook.addBudget(e.getKey(), e.getValue());
+            }
+        }
+        wallet.setBudgetBook(budgetBook);
+
+        if (walletSnapshot.transactions() != null) {
+            wallet.setTransactionList(walletSnapshot.transactions());
+        }
+
+        return wallet;
     }
 
 }

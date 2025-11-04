@@ -22,10 +22,11 @@ public class SmartBudgetApp {
         financeService.addBudget("Аренда", new BigDecimal("40000"));
 
         financeService.addTransactionalExpense("Еда", new BigDecimal("1500"));
-        financeService.addTransactionalExpense("Еда", new BigDecimal("170000"));
+        financeService.addTransactionalExpense("Еда", new BigDecimal("1000"));
         financeService.addTransactionalExpense("Аренда", new BigDecimal("10000"));
 
         System.out.println(financeService.reportBudget());
         //financeService.writeReportBudgetToTxt(Path.of("summary.txt"));
+        userService.saveCurrentUserWallet();
     }
 }

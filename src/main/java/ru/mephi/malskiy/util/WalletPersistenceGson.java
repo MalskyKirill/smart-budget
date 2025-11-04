@@ -1,0 +1,34 @@
+package ru.mephi.malskiy.util;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import ru.mephi.malskiy.model.Wallet;
+import ru.mephi.malskiy.model.WalletSnapshot;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Objects;
+
+public final class WalletPersistenceGson {
+    private static final Gson GSON = new GsonBuilder()
+        .registerTypeAdapter(LocalDateTime.class, new LocalDataTimeAdapter())
+        .serializeNulls()
+        .setPrettyPrinting().create();
+
+    public static void save(Wallet wallet, Path path) throws IOException {
+        Objects.requireNonNull(wallet, "wallet");
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+
+        WalletSnapshot walletSnapshot = new WalletSnapshot(new LinkedHashMap<>(wallet.getBudgetBook().asMap()),
+            new ArrayList<>(wallet.getTransactionList()));
+        Files.writeString(path, GSON.toJson(walletSnapshot));
+    }
+
+}

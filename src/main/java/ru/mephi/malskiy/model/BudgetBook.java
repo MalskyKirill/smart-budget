@@ -4,9 +4,7 @@ import ru.mephi.malskiy.util.UtilFinance;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class BudgetBook {
     private Map<String, BigDecimal> budgetBook = new HashMap<>();
@@ -21,5 +19,9 @@ public class BudgetBook {
 
     public Set<String> getCategories() {
         return budgetBook.keySet();
+    }
+
+    public Map<String, BigDecimal> asMap() {
+        return Collections.unmodifiableMap(budgetBook);
     }
 }

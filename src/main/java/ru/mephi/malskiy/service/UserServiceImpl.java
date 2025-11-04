@@ -3,13 +3,18 @@ package ru.mephi.malskiy.service;
 import ru.mephi.malskiy.model.User;
 import ru.mephi.malskiy.model.Wallet;
 import ru.mephi.malskiy.storage.UserStorage;
+import ru.mephi.malskiy.util.WalletPersistenceGson;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.util.Optional;
 
 public class UserServiceImpl implements UserService{
     UserStorage storage = new UserStorage();
     User currentUser;
+
+    private final Path dataDir = java.nio.file.Paths.get("wallet");
 
     @Override
     public User authUser(String login, String password) {
@@ -55,5 +60,15 @@ public class UserServiceImpl implements UserService{
     @Override
     public Wallet getWallet() {
         return getUser().getWallet();
+    }
+
+    public void saveCurrentUserWallet() throws IOException {
+        if(currentUser != null) {
+            WalletPersistenceGson.save(currentUser.getWallet(), walletFile(currentUser.getLogin()));
+        }
+    }
+
+    private Path walletFile(String login) {
+        return dataDir.resolve(login + ".wallet.gson");
     }
 }

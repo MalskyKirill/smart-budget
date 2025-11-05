@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
-public interface FinanceBudget {
+public interface FinanceService {
     void addTransactionalIncome(String category, BigDecimal amount);
 
     void addTransactionalExpense(String category, BigDecimal amount);
@@ -34,5 +34,5 @@ public interface FinanceBudget {
 
     String reportBudget();
 
-    void writeReportBudgetToTxt(Path path) throws IOException;
+    void writeReportBudgetToTxt(String login) throws IOException;
 }

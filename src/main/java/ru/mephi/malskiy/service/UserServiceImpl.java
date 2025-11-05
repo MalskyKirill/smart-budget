@@ -11,9 +11,8 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 public class UserServiceImpl implements UserService{
-    UserStorage storage = new UserStorage();
-    User currentUser;
-
+    private UserStorage storage = new UserStorage();
+    private User currentUser;
     private final Path dataDir = java.nio.file.Paths.get("wallet");
 
     @Override
@@ -62,6 +61,9 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public void logout() {
+        if (currentUser == null) {
+            throw new IllegalStateException("В системе нет зарегистрированого пользователя");
+        }
         currentUser = null;
     }
 
@@ -70,6 +72,7 @@ public class UserServiceImpl implements UserService{
         return getUser().getWallet();
     }
 
+    @Override
     public void saveCurrentUserWallet() throws IOException {
         if(currentUser != null) {
             WalletPersistenceGson.save(currentUser.getWallet(), walletFile(currentUser.getLogin()));

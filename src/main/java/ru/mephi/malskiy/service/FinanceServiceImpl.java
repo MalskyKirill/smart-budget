@@ -18,10 +18,11 @@ import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class FinanceBudgetImpl implements FinanceBudget {
+public class FinanceServiceImpl implements FinanceService {
     private Supplier<Wallet> walletSupplier;
+    private final Path dataDir = java.nio.file.Paths.get("report");
 
-    public FinanceBudgetImpl(Supplier<Wallet> walletSupplier) {
+    public FinanceServiceImpl(Supplier<Wallet> walletSupplier) {
         this.walletSupplier = walletSupplier;
     }
 
@@ -165,7 +166,12 @@ public class FinanceBudgetImpl implements FinanceBudget {
     }
 
     @Override
-    public void writeReportBudgetToTxt(Path path) throws IOException {
+    public void writeReportBudgetToTxt(String login) throws IOException {
+        Path path = reportFile(login);
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+
         Files.writeString(path, reportBudget());
     }
 
@@ -200,5 +206,9 @@ public class FinanceBudgetImpl implements FinanceBudget {
         DecimalFormat df = (DecimalFormat) DecimalFormat.getInstance(Locale.UK);
         df.applyPattern("#,###.##");
         return df.format(amount);
+    }
+
+    private Path reportFile(String login) {
+        return dataDir.resolve(login + ".budget");
     }
 }

@@ -1,34 +1,214 @@
 package ru.mephi.malskiy;
 
+import ru.mephi.malskiy.dto.BalanceDto;
+import ru.mephi.malskiy.dto.BudgetStatDto;
+import ru.mephi.malskiy.dto.CategoryStatDto;
 import ru.mephi.malskiy.model.User;
-import ru.mephi.malskiy.service.FinanceBudgetImpl;
+import ru.mephi.malskiy.service.FinanceService;
+import ru.mephi.malskiy.service.FinanceServiceImpl;
+import ru.mephi.malskiy.service.UserService;
 import ru.mephi.malskiy.service.UserServiceImpl;
 
-import java.io.IOException;
+import java.io.PrintStream;
 import java.math.BigDecimal;
-import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Scanner;
 
 public class SmartBudgetApp {
-    public static void main(String[] args) throws IOException {
-        UserServiceImpl userService = new UserServiceImpl();
-        FinanceBudgetImpl financeService = new FinanceBudgetImpl(userService::getWallet);
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.US);
 
-        userService.registerUser(new User("kirill", "secret"));
-        userService.authUser("kirill", "secret");
+        UserService userService = new UserServiceImpl();
+        FinanceService financeService = new FinanceServiceImpl(userService::getWallet);
 
-//        financeService.addTransactionalIncome("Зарплата", new BigDecimal("150000.555"));
-//        financeService.addTransactionalIncome("Вклад", new BigDecimal("10000"));
-//        financeService.addBudget("Еда", new BigDecimal("200000"));
-//        financeService.addBudget("Аренда", new BigDecimal("40000"));
-//
-//        financeService.addTransactionalExpense("Еда", new BigDecimal("1500"));
-//        financeService.addTransactionalExpense("Еда", new BigDecimal("1000"));
-//        financeService.addTransactionalExpense("Аренда", new BigDecimal("10000"));
-//
-//        System.out.println(financeService.reportBudget());
-        //financeService.writeReportBudgetToTxt(Path.of("summary.txt"));
-//        userService.saveCurrentUserWallet();
+        System.out.println("Приложение SmartBudget (консольная версия). если нужна помощь введите 'help' для списка команд.");
 
-        System.out.println(financeService.reportBudget());
+        try (Scanner scanner = new Scanner(System.in)) {
+            while (true) {
+                System.out.print("Введите команду > ");
+                if (!scanner.hasNextLine()) break;
+
+                String cmd = scanner.nextLine().trim();
+                if (cmd.isEmpty()) continue;
+
+                boolean isAuth = isAuth(userService);
+
+                try {
+
+                    if (!isAuth) {
+                        switch (cmd) {
+                            case "help" -> printHelpLogin();
+
+                            case "register" -> {
+                                System.out.println("РЕГИСТРАЦИЯ");
+                                System.out.print("Введите логин > ");
+                                String login = scanner.nextLine().trim();
+
+                                System.out.print("Введите пароль > ");
+                                String password = scanner.nextLine().trim();
+
+                                userService.registerUser(new User(login, password));
+                                System.out.println("Пользователь зарегистрирован.");
+                            }
+
+                            case "auth" -> {
+                                System.out.println("Авторизация");
+                                System.out.print("Введите логин > ");
+                                String login = scanner.nextLine().trim();
+
+                                System.out.print("Введите пароль > ");
+                                String password = scanner.nextLine().trim();
+
+                                userService.authUser(login, password);
+                                System.out.println("Пользователь вошел в систему.");
+                            }
+
+                            case "exit" -> {
+                                System.out.println("Завершаем работу приложения.");
+                                return;
+                            }
+
+                            default -> {
+                                System.out.println("Вы не вошли в систему.");
+                                System.out.println("Доступные команды сейчас: register, login, help, exit");
+                            }
+                        }
+
+                    continue;
+                    }
+
+                    switch (cmd) {
+                        case "help" -> printHelpApp();
+
+                        case "logout" -> {
+                            System.out.println("Выполняем выход из учетной записи и сохраняем кошелёк");
+                            userService.saveCurrentUserWallet();
+                            userService.logout();
+                            System.out.println("Пользователь вышел из систему.");
+                        }
+
+                        case "income" -> {
+                            System.out.print("Введите категорию доходов > ");
+                            String category = scanner.nextLine().trim();
+
+                            System.out.print("Введите сумму дохода (число > 0, разделитель — точка) > ");
+                            BigDecimal amount = parseAmount(scanner.nextLine().trim());
+
+                            financeService.addTransactionalIncome(category, amount);
+                            System.out.println("Добавлен доход в категорию " + category);
+                        }
+
+                        case "expense" -> {
+                            System.out.print("Введите категорию расхода > ");
+                            String category = scanner.nextLine().trim();
+
+                            System.out.print("Введите сумму расхода (число > 0, разделитель — точка) > ");
+                            BigDecimal amount = parseAmount(scanner.nextLine().trim());
+
+                            financeService.addTransactionalExpense(category, amount);
+                            System.out.println("Добавлен расход в категорию " + category);
+                        }
+
+                        case "budget" -> {
+                            System.out.print("Введите категорию бюджета > ");
+                            String category = scanner.nextLine().trim();
+
+                            System.out.print("Введите лимит бюджета (число ≥ 0) ");
+                            BigDecimal limit = parseAmount(scanner.nextLine().trim());
+
+                            financeService.addBudget(category, limit);
+                            System.out.println("Установлен бюджет в категории " + category);
+                        }
+
+                        case "balance" -> {
+                            System.out.println("Итоговые суммы за всё время:");
+                            BalanceDto balance = financeService.balance();
+                            System.out.printf("Доход: %s, Расход: %s, Баланс: %s%n",
+                                balance.getIncome(), balance.getExpense(), balance.getBalance());
+                        }
+
+                        case "cat_stat" -> {
+                            System.out.print("Введите категорию по каторой вы хотите получить статистику >");
+                            String category = scanner.nextLine().trim();
+
+                            CategoryStatDto categoryStat = financeService.getCategoryStat(category);
+                            System.out.printf("Категория: %s, Доход: %s, Расход: %s%n",
+                                categoryStat.getCategory(), categoryStat.getIncome(), categoryStat.getExpense());
+                        }
+
+                        case "get_budgets" -> {
+                            System.out.println("Бюджеты по категориям и остатки:");
+                            List<BudgetStatDto> list = financeService.getAllBudgetStats();
+                            if (list.isEmpty()) {
+                                System.out.println("— Бюджеты не заданы.");
+                            } else {
+                                list.forEach(b ->
+                                    System.out.printf("%s: лимит=%s, потрачено=%s, остаток=%s%n",
+                                        b.getCategory(), b.getBudget(), b.getSpent(), b.getRemain()));
+                            }
+                        }
+
+                        case "report_budgets" -> {
+                            System.out.println("Вывести отчет:");
+                            System.out.println(financeService.reportBudget());
+                        }
+
+                        case "save" -> {
+                            System.out.println("Сохраняем отчет по бюджету в папку budget");
+                            financeService.writeReportBudgetToTxt(userService.getUser().getLogin());
+                        }
+
+
+                        default -> System.out.println("Неизвестная команда. Введите 'help'.");
+                    }
+
+                } catch (Exception e) {
+                    System.out.println("\u001B[31mОшибка: " + e.getMessage() + "\u001B[0m");
+                }
+
+            }
+        }
     }
+
+    private static BigDecimal parseAmount(String amount) {
+        try {
+            return new BigDecimal(amount);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Неверная сумма: " + amount + " (используйте точку как десятичный разделитель)");
+        }
+    }
+
+    private static boolean isAuth(UserService userService) {
+        try {
+            return userService.getUser() != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void printHelpLogin() {
+        System.out.println("""
+            Доступные команды:
+              register <login> <password>        — регистрация
+              auth <login> <password>            — вход в учетную запись
+              exit                               — выход из приложения
+            """);
+    }
+
+    private static void printHelpApp() {
+        System.out.println("""
+            Доступные команды:
+              logout                             — выход из учётной записи
+              income <category> <amount>         — добавить доход
+              expense <category> <amount>        — добавить расход
+              set_budget <category> <limit>      — установить бюджет
+              balance                            — показать суммы (доход/расход/баланс)
+              cat_stat <category>                — статистика по категории
+              get_budgets                        — бюджеты + остатки
+              report_budgets                     — сформировать отчет по бюджету
+              save                               — сохранить кошелек
+            """);
+    }
+
 }

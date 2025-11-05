@@ -1,5 +1,6 @@
 target/
 wallet/
+report/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

@@ -80,6 +80,6 @@ public class UserServiceImpl implements UserService{
     }
 
     private Path walletFile(String login) {
-        return dataDir.resolve(login + ".wallet.gson");
+        return dataDir.resolve(login + ".wallet.json");
     }
 }

@@ -39,4 +39,6 @@ public interface FinanceService {
     String reportBudget();
 
     void writeReportBudgetToTxt(String login) throws IOException;
+
+    void writeReportBudgetJson(String login) throws IOException;
 }

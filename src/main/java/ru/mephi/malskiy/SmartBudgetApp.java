@@ -173,11 +173,17 @@ public class SmartBudgetApp {
                             System.out.println(financeService.reportBudget());
                         }
 
-                        case "save" -> {
-                            System.out.println("Сохраняем отчет по бюджету в папку budget");
+                        case "save_txt" -> {
+                            System.out.println("Сохраняем отчет по бюджету в формате .txt в папку budget");
                             financeService.writeReportBudgetToTxt(userService.getUser().getLogin());
+                            System.out.println("Отчет сохранет");
                         }
 
+                        case "save_json" -> {
+                            System.out.println("Сохраняем отчет по бюджету в формате .json в папку budget");
+                            financeService.writeReportBudgetJson(userService.getUser().getLogin());
+                            System.out.println("Отчет сохранет");
+                        }
 
                         default -> System.out.println("Неизвестная команда. Введите 'help'.");
                     }
@@ -231,7 +237,8 @@ public class SmartBudgetApp {
               cat_stat <category>                — статистика по категории
               get_budgets                        — бюджеты + остатки
               report_budgets                     — сформировать отчет по бюджету
-              save_budget                        — сохранить бюджет в файл
+              save_txt                           — сохранить бюджет в формате txt
+              save_json                          — сохранить бюджет в формате json
             """);
     }
 

@@ -1,13 +1,13 @@
 package ru.mephi.malskiy.service;
 
 
+import com.google.gson.Gson;
 import ru.mephi.malskiy.dto.BalanceDto;
 import ru.mephi.malskiy.dto.BudgetStatDto;
 import ru.mephi.malskiy.dto.CategoryStatDto;
-import ru.mephi.malskiy.model.CategoryType;
-import ru.mephi.malskiy.model.Transaction;
-import ru.mephi.malskiy.model.Wallet;
+import ru.mephi.malskiy.model.*;
 import ru.mephi.malskiy.util.UtilFinance;
+import ru.mephi.malskiy.util.WalletPersistenceGson;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -201,12 +201,20 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     public void writeReportBudgetToTxt(String login) throws IOException {
-        Path path = reportFile(login);
+        Path path = reportFile(login, "txt");
         if (path.getParent() != null) {
             Files.createDirectories(path.getParent());
         }
 
         Files.writeString(path, reportBudget());
+    }
+
+    @Override
+    public void writeReportBudgetJson(String login) throws IOException {
+        Path path = reportFile(login, "json");
+        if (path.getParent() != null) Files.createDirectories(path.getParent());
+        String json = reportBudgetJson();
+        Files.writeString(path, json);
     }
 
     private BigDecimal total(CategoryType categoryType) {
@@ -242,7 +250,35 @@ public class FinanceServiceImpl implements FinanceService {
         return df.format(amount);
     }
 
-    private Path reportFile(String login) {
-        return dataDir.resolve(login + ".budget");
+    private Path reportFile(String login, String format) {
+        return dataDir.resolve(login + ".budget" + "." + format);
+    }
+
+    private String reportBudgetJson() {
+        BigDecimal totalIncome  = total(CategoryType.INCOME);
+        BigDecimal totalExpense = total(CategoryType.EXPENSE);
+
+        Map<String, BigDecimal> incomeByCategory = new LinkedHashMap<>(mapIncomeByCategory());
+
+        List<BudgetStatDto> expenseBudgetsByCategory = getAllBudgetStats();
+        List<BudgetItemJson> budgetItems = expenseBudgetsByCategory.stream()
+            .map(b -> new BudgetItemJson(
+                b.getCategory(),
+                b.getBudget(),
+                b.getSpent(),
+                b.getRemain()
+            ))
+            .toList();
+
+        BudgetReportJson report = new BudgetReportJson(
+            totalIncome,
+            incomeByCategory,
+            totalExpense,
+            budgetItems
+        );
+
+        Gson gson = WalletPersistenceGson.GSON;
+
+        return gson.toJson(report);
     }
 }

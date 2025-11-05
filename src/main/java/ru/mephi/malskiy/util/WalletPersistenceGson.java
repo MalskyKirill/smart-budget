@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Objects;
 
 public final class WalletPersistenceGson {
-    private static final Gson GSON = new GsonBuilder()
+    public static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(LocalDateTime.class, new LocalDataTimeAdapter())
         .serializeNulls()
         .setPrettyPrinting().create();

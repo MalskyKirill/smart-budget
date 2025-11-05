@@ -21,7 +21,7 @@ public class SmartBudgetApp {
         UserService userService = new UserServiceImpl();
         FinanceService financeService = new FinanceServiceImpl(userService::getWallet);
 
-        System.out.println("Приложение SmartBudget (консольная версия). если нужна помощь введите 'help' для списка команд.");
+        System.out.println("Приложение SmartBudget (консольная версия). Если нужна помощь введите 'help' для списка команд.");
 
         try (Scanner scanner = new Scanner(System.in)) {
             while (true) {
@@ -60,6 +60,7 @@ public class SmartBudgetApp {
 
                                 userService.authUser(login, password);
                                 System.out.println("Пользователь вошел в систему.");
+                                System.out.println("Введите help что бы посмотреть возможности сервиса.");
                             }
 
                             case "exit" -> {
@@ -201,7 +202,7 @@ public class SmartBudgetApp {
         try {
             return new BigDecimal(amount);
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("Неверная сумма: " + amount + " (используйте точку как десятичный разделитель)");
+            throw new IllegalArgumentException("Неверная сумма: '%s' (используйте точку как десятичный разделитель)".formatted(amount));
         }
     }
 

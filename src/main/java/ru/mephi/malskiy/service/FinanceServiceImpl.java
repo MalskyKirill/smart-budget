@@ -46,7 +46,7 @@ public class FinanceServiceImpl implements FinanceService {
         BigDecimal balanceBefore = balance().getBalance();
         BigDecimal balanceAfterHyp = balanceBefore.subtract(amt);
         if (balanceBefore.signum() > 0 && balanceAfterHyp.signum() == 0) {
-            System.out.println("Баланс станет нулевым после операции на " + amt.toPlainString());
+            System.out.println("-!-Баланс станет нулевым после операции на " + amt.toPlainString());
         }
 
         BigDecimal budget = wallet().getBudget(category);
@@ -155,7 +155,7 @@ public class FinanceServiceImpl implements FinanceService {
 
         BigDecimal budget = getBudget(category);
         if (budget == null) {
-            throw new IllegalArgumentException("Для категории '" + category + "' бюджет не задан");
+            throw new IllegalArgumentException("Для категории '%s' бюджет не задан".formatted(category));
         }
 
         BigDecimal spent = sumForCategory(category, CategoryType.EXPENSE);
@@ -300,12 +300,12 @@ public class FinanceServiceImpl implements FinanceService {
         BigDecimal threshold = budget.multiply(EIGHTY_PERCENT);
 
         if (spent.compareTo(threshold) < 0 && afterTransactional.compareTo(threshold) >= 0) {
-            System.out.println("Категория '" + category + "': израсходовано ≥ 80% бюджета (" +
+            System.out.println("-!-Категория '" + category + "': израсходовано ≥ 80% бюджета (" +
                 fmt(afterTransactional) + " из " + fmt(budget) + ")");
         }
 
         if (afterTransactional.compareTo(budget) == 0) {
-            System.out.println("Категория '" + category + "': бюджет исчерпан (" + fmt(budget) + ")");
+            System.out.println("-!-Категория '" + category + "': бюджет исчерпан (" + fmt(budget) + ")");
         }
     }
 }

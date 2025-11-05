@@ -40,7 +40,7 @@ public class SmartBudgetApp {
                         switch (cmd) {
                             case "help" -> printHelpLogin();
 
-                            case "register" -> {
+                            case "reg" -> {
                                 System.out.println("РЕГИСТРАЦИЯ");
                                 System.out.print("Введите логин > ");
                                 String login = scanner.nextLine().trim();
@@ -110,7 +110,7 @@ public class SmartBudgetApp {
                             System.out.println("Добавлен расход в категорию " + category);
                         }
 
-                        case "budget" -> {
+                        case "set_budget" -> {
                             System.out.print("Введите категорию бюджета > ");
                             String category = scanner.nextLine().trim();
 
@@ -119,6 +119,25 @@ public class SmartBudgetApp {
 
                             financeService.addBudget(category, limit);
                             System.out.println("Установлен бюджет в категории " + category);
+                        }
+
+                        case "update_budget" -> {
+                            System.out.print("Обновление бюджета, введите категорию для обновления > ");
+                            String category = scanner.nextLine().trim();
+
+                            System.out.print("Новый лимит (число ≥ 0, нельзя меньше уже потраченного) > ");
+                            java.math.BigDecimal newLimit = parseAmount(scanner.nextLine().trim());
+
+                            financeService.updateBudget(category, newLimit);
+                            System.out.println("Бюджет обновлён.");
+                        }
+
+                        case "remove_budget" -> {
+                            System.out.println("Введите категорию, у которой нужно удалить бюджет > ");
+                            String category = scanner.nextLine().trim();
+
+                            financeService.removeBudget(category);
+                            System.out.println("Бюджет удалён.");
                         }
 
                         case "balance" -> {
@@ -166,6 +185,9 @@ public class SmartBudgetApp {
                 } catch (Exception e) {
                     System.out.println("\u001B[31mОшибка: " + e.getMessage() + "\u001B[0m");
                 }
+                finally {
+                    System.out.flush();
+                }
 
             }
         }
@@ -190,7 +212,7 @@ public class SmartBudgetApp {
     private static void printHelpLogin() {
         System.out.println("""
             Доступные команды:
-              register <login> <password>        — регистрация
+              reg <login> <password>             — регистрация
               auth <login> <password>            — вход в учетную запись
               exit                               — выход из приложения
             """);
@@ -203,11 +225,13 @@ public class SmartBudgetApp {
               income <category> <amount>         — добавить доход
               expense <category> <amount>        — добавить расход
               set_budget <category> <limit>      — установить бюджет
+              update_budget <category> <limit>   - обновить бюджет
+              remove_budget <category>           - удалить бюджет
               balance                            — показать суммы (доход/расход/баланс)
               cat_stat <category>                — статистика по категории
               get_budgets                        — бюджеты + остатки
               report_budgets                     — сформировать отчет по бюджету
-              save                               — сохранить кошелек
+              save_budget                        — сохранить бюджет в файл
             """);
     }
 

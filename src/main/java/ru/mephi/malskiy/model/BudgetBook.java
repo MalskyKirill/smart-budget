@@ -25,6 +25,10 @@ public class BudgetBook {
         return Collections.unmodifiableMap(budgetBook);
     }
 
+    public void removeBudget(String category) {
+        budgetBook.remove(category);
+    }
+
     @Override
     public String toString() {
         return "BudgetBook{" +

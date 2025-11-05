@@ -20,6 +20,10 @@ public interface FinanceService {
 
     void addBudget(String category, BigDecimal limit);
 
+    void updateBudget(String category, BigDecimal newLimit);
+
+    void removeBudget(String category);
+
     BigDecimal getBudget(String category);
 
     Set<String> budgetCategories();

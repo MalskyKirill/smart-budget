@@ -73,8 +73,42 @@ public class FinanceServiceImpl implements FinanceService {
         UtilFinance.checkCategory(category);
         UtilFinance.checkAmount(limit);
 
+        if (budgetCategories().contains(category)) {
+            throw new IllegalArgumentException("Бюджет к категории '%s' уже задан".formatted(category));
+        }
+
         BigDecimal lim = UtilFinance.normalizeAmount(limit);
         wallet().addBudget(category, lim);
+    }
+
+    @Override
+    public void updateBudget(String category, BigDecimal newLimit) {
+        UtilFinance.checkCategory(category);
+        UtilFinance.checkAmount(newLimit);
+        if (!budgetCategories().contains(category)) {
+            throw new IllegalArgumentException("Категория '%s' не найдена".formatted(category));
+        }
+
+        BigDecimal lim = UtilFinance.normalizeAmount(newLimit);
+
+        BigDecimal spent = sumForCategory(category, CategoryType.EXPENSE);
+        if (lim.compareTo(spent) < 0) {
+            throw new IllegalStateException(
+                "Новый бюджет меньше уже потраченного по категории '%s': потрачено %s, бюджет %s"
+                    .formatted(category, spent, lim)
+            );
+        }
+        wallet().addBudget(category, lim);
+    }
+
+    @Override
+    public void removeBudget(String category) {
+        UtilFinance.checkCategory(category);
+        if (!budgetCategories().contains(category)) {
+            throw new IllegalArgumentException("Категория '%s' не найдена".formatted(category));
+        }
+
+        wallet().getBudgetBook().removeBudget(category);
     }
 
     @Override

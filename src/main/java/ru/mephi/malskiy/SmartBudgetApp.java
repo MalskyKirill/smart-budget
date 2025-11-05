@@ -9,7 +9,6 @@ import ru.mephi.malskiy.service.FinanceServiceImpl;
 import ru.mephi.malskiy.service.UserService;
 import ru.mephi.malskiy.service.UserServiceImpl;
 
-import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +34,6 @@ public class SmartBudgetApp {
                 boolean isAuth = isAuth(userService);
 
                 try {
-
                     if (!isAuth) {
                         switch (cmd) {
                             case "help" -> printHelpLogin();

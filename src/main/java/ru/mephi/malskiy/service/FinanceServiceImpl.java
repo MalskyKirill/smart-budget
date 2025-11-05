@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 public class FinanceServiceImpl implements FinanceService {
     private Supplier<Wallet> walletSupplier;
     private final Path dataDir = java.nio.file.Paths.get("report");
+    private final BigDecimal EIGHTY_PERCENT = new BigDecimal("0.80");
 
     public FinanceServiceImpl(Supplier<Wallet> walletSupplier) {
         this.walletSupplier = walletSupplier;
@@ -42,10 +43,18 @@ public class FinanceServiceImpl implements FinanceService {
 
         BigDecimal amt = UtilFinance.normalizeAmount(amount);
 
+        BigDecimal balanceBefore = balance().getBalance();
+        BigDecimal balanceAfterHyp = balanceBefore.subtract(amt);
+        if (balanceBefore.signum() > 0 && balanceAfterHyp.signum() == 0) {
+            System.out.println("Баланс станет нулевым после операции на " + amt.toPlainString());
+        }
+
         BigDecimal budget = wallet().getBudget(category);
         if (budget != null) {
             BigDecimal spent = sumForCategory(category, CategoryType.EXPENSE);
             BigDecimal afterTransactional = spent.add(amt);
+
+            maybeNotifyBudgetThreshold(category, spent, afterTransactional, getBudget(category));
 
             if (afterTransactional.compareTo(budget) > 0) {
                 throw new IllegalStateException("Превышен бюджет по категории '%s', лимит '%s', осталось '%s', хотите потратить '%s'"
@@ -255,7 +264,7 @@ public class FinanceServiceImpl implements FinanceService {
     }
 
     private String reportBudgetJson() {
-        BigDecimal totalIncome  = total(CategoryType.INCOME);
+        BigDecimal totalIncome = total(CategoryType.INCOME);
         BigDecimal totalExpense = total(CategoryType.EXPENSE);
 
         Map<String, BigDecimal> incomeByCategory = new LinkedHashMap<>(mapIncomeByCategory());
@@ -280,5 +289,23 @@ public class FinanceServiceImpl implements FinanceService {
         Gson gson = WalletPersistenceGson.GSON;
 
         return gson.toJson(report);
+    }
+
+    private void maybeNotifyBudgetThreshold(String category,
+                                            BigDecimal spent,
+                                            BigDecimal afterTransactional,
+                                            BigDecimal budget) {
+        if (budget == null) return;
+
+        BigDecimal threshold = budget.multiply(EIGHTY_PERCENT);
+
+        if (spent.compareTo(threshold) < 0 && afterTransactional.compareTo(threshold) >= 0) {
+            System.out.println("Категория '" + category + "': израсходовано ≥ 80% бюджета (" +
+                fmt(afterTransactional) + " из " + fmt(budget) + ")");
+        }
+
+        if (afterTransactional.compareTo(budget) == 0) {
+            System.out.println("Категория '" + category + "': бюджет исчерпан (" + fmt(budget) + ")");
+        }
     }
 }

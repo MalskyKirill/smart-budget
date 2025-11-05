@@ -29,10 +29,5 @@ public class BudgetBook {
         budgetBook.remove(category);
     }
 
-    @Override
-    public String toString() {
-        return "BudgetBook{" +
-            "budgetBook=" + budgetBook +
-            '}';
-    }
+
 }

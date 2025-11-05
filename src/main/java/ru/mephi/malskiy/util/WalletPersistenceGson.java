@@ -34,7 +34,7 @@ public final class WalletPersistenceGson {
     public static Wallet load(Path path) throws IOException {
         Wallet wallet = new Wallet();
         if (path == null || !Files.exists(path)) {
-            System.out.println("Файл с данными о кашельке пользователя не найден");
+            System.out.println("Файл с данными о кошельке пользователя не найден");
             return wallet;
         }
 

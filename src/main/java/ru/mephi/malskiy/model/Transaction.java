@@ -18,10 +18,6 @@ public class Transaction {
         this.timeStamp = LocalDateTime.now();
     }
 
-    public LocalDateTime getTimeStamp() {
-        return timeStamp;
-    }
-
     public String getCategory() {
         return category;
     }
@@ -34,12 +30,4 @@ public class Transaction {
         return categoryType;
     }
 
-    @Override
-    public String toString() {
-        return "Transaction{" +
-            "category='" + category + '\'' +
-            ", amount=" + amount +
-            ", categoryType=" + categoryType +
-            '}';
-    }
 }

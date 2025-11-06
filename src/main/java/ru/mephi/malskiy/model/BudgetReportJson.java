@@ -8,5 +8,4 @@ public record BudgetReportJson(
     BigDecimal totalIncome,
     Map<String, BigDecimal> incomeByCategory,
     BigDecimal totalExpense,
-    List<BudgetItemJson> budgets
-) {}
+    List<BudgetItemJson> budgets) {}

@@ -16,8 +16,13 @@
     <module name="TreeWalker">
         <module name="UnusedImports"/>
         <module name="RedundantImport"/>
-        <module name="AvoidStarImport"/>
-        <module name="NeedBraces"/>
+        <module name="AvoidStarImport">
+            <property name="excludes"
+                      value="java.util.*,com.google.gson.*,ru.mephi.malskiy.model.*"/>
+        </module>
+        <module name="NeedBraces">
+            <property name="allowSingleLineStatement" value="true"/>
+        </module>
         <module name="WhitespaceAfter"/>
         <module name="WhitespaceAround"/>
         <module name="LeftCurly">

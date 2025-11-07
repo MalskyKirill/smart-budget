@@ -5,5 +5,5 @@ import java.util.Map;
 import ru.mephi.malskiy.model.User;
 
 public class UserStorage {
-  public Map<String, User> userStorage = new HashMap<>();
+    public Map<String, User> userStorage = new HashMap<>();
 }

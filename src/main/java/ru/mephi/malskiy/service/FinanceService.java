@@ -10,33 +10,33 @@ import ru.mephi.malskiy.dto.CategoryStatDto;
 import ru.mephi.malskiy.model.Transaction;
 
 public interface FinanceService {
-  void addTransactionalIncome(String category, BigDecimal amount);
+    void addTransactionalIncome(String category, BigDecimal amount);
 
-  void addTransactionalExpense(String category, BigDecimal amount);
+    void addTransactionalExpense(String category, BigDecimal amount);
 
-  List<Transaction> getTransactions();
+    List<Transaction> getTransactions();
 
-  void addBudget(String category, BigDecimal limit);
+    void addBudget(String category, BigDecimal limit);
 
-  void updateBudget(String category, BigDecimal newLimit);
+    void updateBudget(String category, BigDecimal newLimit);
 
-  void removeBudget(String category);
+    void removeBudget(String category);
 
-  BigDecimal getBudget(String category);
+    BigDecimal getBudget(String category);
 
-  Set<String> budgetCategories();
+    Set<String> budgetCategories();
 
-  BalanceDto balance();
+    BalanceDto balance();
 
-  CategoryStatDto getCategoryStat(String category);
+    CategoryStatDto getCategoryStat(String category);
 
-  BudgetStatDto getBudgetStatByCategory(String category);
+    BudgetStatDto getBudgetStatByCategory(String category);
 
-  List<BudgetStatDto> getAllBudgetStats();
+    List<BudgetStatDto> getAllBudgetStats();
 
-  String reportBudget();
+    String reportBudget();
 
-  void writeReportBudgetToTxt(String login) throws IOException;
+    void writeReportBudgetToTxt(String login) throws IOException;
 
-  void writeReportBudgetJson(String login) throws IOException;
+    void writeReportBudgetJson(String login) throws IOException;
 }

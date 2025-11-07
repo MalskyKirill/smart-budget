@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 public record BudgetReportJson(
-    BigDecimal totalIncome,
-    Map<String, BigDecimal> incomeByCategory,
-    BigDecimal totalExpense,
-    List<BudgetItemJson> budgets) {}
+        BigDecimal totalIncome,
+        Map<String, BigDecimal> incomeByCategory,
+        BigDecimal totalExpense,
+        List<BudgetItemJson> budgets) {
+}

@@ -102,8 +102,18 @@ save_json          — сохранить отчёт по бюджетам в JS
 
 ### Maven
 ```bash
-mvn -q test
+mvn test
 ```
+---
+
+## Checkstyle, Spotless
+
+### Maven
+```bash
+mvn spotless:apply    
+mvn -B verify
+```
+
 ---
 
 ## Экспорт отчётов

@@ -5,39 +5,39 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Wallet {
-  private List<Transaction> transactionList;
-  private BudgetBook budgetBook;
+    private List<Transaction> transactionList;
+    private BudgetBook budgetBook;
 
-  public Wallet() {
-    this.transactionList = new ArrayList<>();
-    this.budgetBook = new BudgetBook();
-  }
+    public Wallet() {
+        this.transactionList = new ArrayList<>();
+        this.budgetBook = new BudgetBook();
+    }
 
-  public void setTransactionList(List<Transaction> transactionList) {
-    this.transactionList = transactionList;
-  }
+    public void setTransactionList(List<Transaction> transactionList) {
+        this.transactionList = transactionList;
+    }
 
-  public void setBudgetBook(BudgetBook budgetBook) {
-    this.budgetBook = budgetBook;
-  }
+    public void setBudgetBook(BudgetBook budgetBook) {
+        this.budgetBook = budgetBook;
+    }
 
-  public List<Transaction> getTransactionList() {
-    return transactionList;
-  }
+    public List<Transaction> getTransactionList() {
+        return transactionList;
+    }
 
-  public BudgetBook getBudgetBook() {
-    return budgetBook;
-  }
+    public BudgetBook getBudgetBook() {
+        return budgetBook;
+    }
 
-  public void addTransactional(Transaction transaction) {
-    transactionList.add(transaction);
-  }
+    public void addTransactional(Transaction transaction) {
+        transactionList.add(transaction);
+    }
 
-  public void addBudget(String category, BigDecimal limit) {
-    budgetBook.addBudget(category, limit);
-  }
+    public void addBudget(String category, BigDecimal limit) {
+        budgetBook.addBudget(category, limit);
+    }
 
-  public BigDecimal getBudget(String category) {
-    return budgetBook.getBudget(category);
-  }
+    public BigDecimal getBudget(String category) {
+        return budgetBook.getBudget(category);
+    }
 }
